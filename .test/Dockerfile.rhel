@@ -1,0 +1,11 @@
+# Fresh Rocky Linux 9 (binary-compatible with RHEL 9; real RHEL needs a subscription for its repos). Mirrors
+# Dockerfile: a sudo-capable non-root user, curl (the image's curl-minimal), git.
+FROM rockylinux/rockylinux:9
+RUN dnf install -y sudo git glibc-langpack-en util-linux \
+ && dnf clean all
+RUN useradd -m -s /bin/bash -G wheel tester \
+ && echo 'tester ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/tester
+USER tester
+ENV HOME=/home/tester LANG=en_US.UTF-8
+WORKDIR /home/tester
+RUN sh -c "$(curl -fsLS get.chezmoi.io)" -- -b /home/tester/.local/bin
